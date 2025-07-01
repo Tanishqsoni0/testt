@@ -1,0 +1,26 @@
+.nav-bar{
+  display: flex;
+  align-items: center;
+  width: 100vw;
+  height: 60px;
+  justify-content: space-between;
+  background-color: rgb(167, 167, 167);
+}
+.nav-bar p{
+  font-family: "Roboto Slab", serif;
+  font-weight: 600;
+  color: #000000;
+  margin-left: 20px;
+  font-size: 35px;
+}
+.profile-icon{
+  margin-right: 20px;
+  display: flex;
+  cursor: pointer;
+  gap: 30PX;
+  justify-content: space-between;
+}
+.profile-icon img{
+  width: 20px;
+  height: 20px;
+}

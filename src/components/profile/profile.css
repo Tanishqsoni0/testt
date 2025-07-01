@@ -1,0 +1,125 @@
+.profile-body{
+  width: 100vw;
+  height: 100vh;
+  margin: 0px;
+  padding: 0px;
+}
+.profile{
+ margin: 40px 0px 0px 40px;
+}
+.username-box, .name-box, .age-box, .email-box, .password-box, .hobbies-box, .favshow-box, .gender-box {
+  display: flex;
+  margin-bottom: 10px;
+}
+.gender-box select{
+  display: flex;
+  background-color: transparent;
+  border-radius: 50px;
+  border: none;
+  outline: none;
+  width: 300px;
+  height: 40px;
+  font-size: 20px;
+  align-items: center;
+  padding-left: 20px;
+  margin-right: 20px;
+}
+.gender-box option{
+  font-family: "Roboto Slab", serif;
+  font-weight: 600;
+  color: #000000bd;
+}
+.div1{
+  display: flex;
+  width: 150px;
+  height: 40px;
+  font-size: 20px;
+  font-weight: bold;
+  align-items: center;
+}
+.password-change{
+  display: flex;
+  flex-direction: column;
+}
+.password-change form{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 320px;
+  gap: 10px;
+  padding-top: 10px;
+}
+.password-change form input{
+  display: flex;
+  background-color: rgb(230, 230, 230);
+  border-radius: 50px;
+  width: 300px;
+  height: 40px;
+  font-size: 20px;
+  padding-left: 20px;
+  font-family: "Roboto Slab", serif;
+  border: none;
+  outline: none;
+}
+.password-change form input::placeholder{
+  color: #000000bd;
+}
+.update-password{
+  background-color: rgb(230, 230, 230);
+  height: 40px;
+  width: 200px;
+  border: none;
+  border-radius: 50px;
+  font-family: "Roboto Slab", serif;
+  font-size: 20px;
+  cursor: pointer;
+}
+.div2{
+  display: flex;
+  background-color: rgb(230, 230, 230);
+  border-radius: 50px;
+  width: 300px;
+  height: 40px;
+  font-size: 20px;
+  align-items: center;
+  padding-left: 20px;
+  margin-right: 20px;
+}
+.div2 input{
+  width: 100%;
+  height: 100%;
+  font-family: "Roboto Slab", serif;
+  background-color: transparent;
+  border: none;
+  outline: none;
+  padding: 0px;
+  font-size: 20px;
+  color: #000000;
+}
+.div3{
+  display: flex;
+  height: 40px;
+  width: 40px;
+  background-color: rgb(230, 230, 230);
+  border-radius: 50%;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.div3 img{
+  width: 23px;
+  height: 23px;
+}
+.logout{
+  font-family: "Roboto Slab", serif;
+  font-weight: 600;
+  font-size: 20px;
+  width: 100px;
+  height: 40px;
+  border-radius: 50px;
+  border: none;
+  color: rgb(230,230,230);
+  background-color: #000000;
+  margin: 20px 0px 0px 0px;
+  cursor: pointer;
+}

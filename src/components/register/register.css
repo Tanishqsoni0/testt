@@ -1,0 +1,105 @@
+.register-page{
+  display: flex;
+  height: fit-content;
+  width: 400px;
+  background-color: rgb(167, 167, 167);
+  justify-content: center;
+  border-radius: 12px; 
+}
+.register{
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding-top: 30px;
+}
+.register-form{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 17px;
+}
+.img-label{
+  align-items: center;
+  justify-items: center;
+  display: flex;
+  font-size: 14px;
+  font-family: "Roboto Slab", serif;
+  font-weight: 500;
+}
+.email, .password, .username, .name, .age, .gender, .favshow, .hobbies{
+  border-radius: 5px;
+  width: 250px;
+  height: 30px;
+  font-family: "Roboto Slab", serif;
+  font-weight: 600;
+  color: #000000;
+  background-color: rgb(230, 230, 230);
+  border: none;
+  outline: none;
+  box-sizing: border-box;
+  padding-left: 10px;
+}
+.email::placeholder{
+  color: #000000bd;
+}
+.password::placeholder{
+  color: #000000bd;
+}
+.username::placeholder{
+  color: #000000bd;
+}
+.name::placeholder{
+  color: #000000bd;
+}
+.age::placeholder{
+  color: #000000bd;
+}
+.gender::placeholder{
+  color: #000000bd;
+}
+.favshow::placeholder{
+  color: #000000bd;
+}
+.hobbies::placeholder{
+  color: #000000bd;
+}
+.gender option{
+  font-family: "Roboto Slab", serif;
+  font-weight: 600;
+  color: #000000bd;
+}
+.gender:required:invalid {
+  color: #000000bd;
+}
+.signup{
+  font-family: "Roboto Slab", serif;
+  font-weight: 400;
+  width: 70px;
+  height: 30px;
+  border-radius: 5px;
+  border: none;
+  color: rgb(230,230,230);
+  background-color: #000000;
+  cursor: pointer;
+}
+.heading{
+  font-size: 30px;
+  font-weight: 700;
+  font-family: "Roboto Slab", serif;
+  color: #000000;
+  margin-bottom: 10px;
+}
+.text1{
+  font-family: "Roboto Slab", serif;
+  font-weight: 600;
+  color: #000000;
+  text-align: center;
+  margin-top: 0px;
+}
+.login-link{
+  color: #000000;
+  text-decoration: none;
+}
