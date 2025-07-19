@@ -16,7 +16,6 @@ npm run dev
 ## 3. Start the Backend:
 
 ```bash
-cd backend
 pip install -r requirements.txt
 uvicorn main:app --reload
 ```
