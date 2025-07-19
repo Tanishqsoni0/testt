@@ -1,0 +1,118 @@
+.courses-body{
+  display: flex;
+  width: 100%;
+  height: 100%;
+  padding: 0px;
+  margin: 0px;
+  overflow-y: scroll;
+  scrollbar-width: none;
+}
+.courses-container{
+  display: flex;
+  flex-direction: column;
+  padding: 60px 0px 0px 20px;
+}
+.new-course{
+  display: flex;
+  padding: 30px 0px 0px 80px;
+  margin: 0px 0px 40px 0px;
+}
+.search-bar{
+  display: flex;
+  align-items: center;
+  padding: 0px 10px 0px 0px;
+  margin: 0px 30px 0px 0px;
+  width: 400px;
+  height: 40px;
+  background-color: rgb(167, 167, 167);
+  border-radius: 50px;
+}
+.search{
+  width: 380px;
+  height: 40px;
+  padding: 0px 0px 0px 10px;
+  background-color: transparent;
+  border: none;
+  outline: none;
+  font-weight: 600;
+  color: rgb(54, 54, 54)
+}
+.search::placeholder{
+  color:rgb(54, 54, 54);
+}
+.search-bar img{
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+}
+.create-course{
+  background-color: rgb(167, 167, 167);
+  color: rgb(54, 54, 54);
+  font-weight: 600;
+  height: 40px;
+  width: 150px;
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+}
+.upload-form {
+  margin: 20px auto;
+  padding: 20px;
+  max-width: 600px;
+  background-color: rgb(167, 167, 167);
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 0 12px rgba(0, 0, 0, 0.3);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  color: rgb(54, 54, 54);
+}
+
+.upload-form label {
+  display: flex;
+  flex-direction: column;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.upload-form input[type="text"],
+.upload-form input[type="file"],
+.upload-form select {
+  margin-top: 6px;
+  padding: 10px;
+  border: none;
+  outline: none;
+  border-radius: 8px;
+  background-color: rgb(200, 200, 200);
+  color: rgb(54, 54, 54);
+  font-size: 15px;
+}
+
+.upload-form input[type="file"] {
+  padding: 6px;
+}
+
+.upload-form button[type="submit"] {
+  padding: 12px;
+  font-size: 16px;
+  background-color: rgb(54, 54, 54);
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.upload-form button[type="submit"]:hover {
+  background-color: rgba(54, 54, 54, 0.6);
+}
+
+@media screen and (max-width: 600px) {
+  .upload-form {
+    width: 90%;
+    padding: 16px;
+  }
+}
+

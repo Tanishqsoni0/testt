@@ -1,0 +1,12 @@
+.coursescard {
+  display: flex;
+  flex-wrap:wrap;
+  gap: 16px;
+}
+
+.chapter-card {
+  padding: 12px;
+  width: 300px;
+  border-radius: 8px;
+  background-color: #9a9a9a;
+}
