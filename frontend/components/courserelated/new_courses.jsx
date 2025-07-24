@@ -87,10 +87,22 @@ const NewCourses = ({
 
     const userDocRef = doc(db, "userCourseAccess", userUID);
 
+    const enrichedTopics = (course.listOfTopics || []).map((topic) => ({
+      name: topic.name || "",
+      description: topic.description || "",
+      explanation: "",
+      example: "",
+      mcq: [],
+    }));
+
+    console.log("Enriched topics:", course.listOfTopics);
+    
     const courseData = {
       chapterName: course.chapterName || "",
       ...(showclass && { class: course.class || "" }),
       subjectName: course.subjectName || "",
+      progress: 0,
+      listOfTopics: enrichedTopics,
       lastOpened: serverTimestamp(),
       chatHistory: [],
     };
@@ -146,7 +158,7 @@ const NewCourses = ({
             </p>
             <p>
               <strong>About:</strong>{" "}
-              {selectedCourse.description || "No description available."}
+              {selectedCourse.courseDescription || "No description available."}
             </p>
 
             {userCourseAccess[selectedCourse.courseId] ? (

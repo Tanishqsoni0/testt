@@ -6,14 +6,15 @@ import { toast } from "react-toastify";
 
 const Register = () => {
   const [formData, setFormData] = useState({
-    email: "",
-    password: "",
     name: "",
     username: "",
     age: "",
     gender: "",
+    email: "",
+    password: "",
     hobbies: "",
     favshow: "",
+    pedagogy: "Learns best through examples and visual analogies. Needs brief, focused content and reinforcement questions.",
   });
 
   const navigate = useNavigate();
@@ -33,13 +34,14 @@ const Register = () => {
         },
         body: JSON.stringify({
           name: formData.name,
-          username: formData.username,
-          password: formData.password,
+          username: formData.username,          
           age: parseInt(formData.age),
           gender: formData.gender,
           email: formData.email,
+          password: formData.password,
           hobbies: formData.hobbies.split(", ").map((h) => h.trim()),
           favshow: formData.favshow,
+          pedagogy: formData.pedagogy,
         }),
       });
 

@@ -29,3 +29,12 @@
   flex: 1;
   padding: 40px;
 }
+.home-link{
+  color: black;
+  text-decoration: none;
+  font-size: 20px;
+}
+.active-topic {
+  font-weight: bold;
+  color: #2e86de;
+}

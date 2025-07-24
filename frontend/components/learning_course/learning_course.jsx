@@ -2,69 +2,101 @@ import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "../../../firebase";
+import { Link } from "react-router-dom";
+import { toast } from "react-toastify";
 import "./learning_course.css";
 
 const LearningCourse = () => {
   const { courseId } = useParams();
   const [topics, setTopics] = useState([]);
+  const [nameOfChapter, setnameOfChater] = useState("");
+  const [currentTopicIndex, setCurrentTopicIndex] = useState(0);
   const [loading, setLoading] = useState(true);
   const [courseFound, setCourseFound] = useState(false);
 
   const user = JSON.parse(localStorage.getItem("user"));
   const userUID = user?.uid;
 
-  useEffect(() => {
-  const fetchCourse = async () => {
-    if (!userUID || !courseId) {
-      console.log("Missing userUID or courseId", userUID, courseId);
-      return;
+  const handleStartTopic = async () => {
+  try {
+    const res = await fetch("http://localhost:8000/generate-prompt", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        uid: userUID,
+        courseId: courseId,
+        topicIndex: currentTopicIndex,
+      }),
+      credentials: "include",
+    });
+
+    const data = await res.json();
+    if (res.ok) {
+      console.log("Prompt:\n", data.prompt);
+      // send `data.prompt` to your OpenAI/LLM function
+    } else {
+      toast.error(data.detail || "Failed to generate prompt");
     }
-    console.log(userUID,courseId);
-    try {
-      const visibilityTypes = ["public", "private"];
+  } catch (err) {
+    toast.error("Something went wrong");
+  }
+};
 
-      let found = false;
 
-      for (const visibility of visibilityTypes) {
-        const docRef = doc(db, "courses", visibility);
-        const docSnap = await getDoc(docRef);
+  useEffect(() => {
+    const fetchCourse = async () => {
+      if (!userUID || !courseId) {
+        console.log("Missing userUID or courseId", userUID, courseId);
+        return;
+      }
+      console.log(userUID, courseId);
+      try {
+        const visibilityTypes = ["public", "private"];
 
-        if (!docSnap.exists) continue;
+        let found = false;
 
-        const data = docSnap.data();
+        for (const visibility of visibilityTypes) {
+          const docRef = doc(db, "courses", visibility);
+          const docSnap = await getDoc(docRef);
 
-        for (const classKey in data) {
-          const subjects = data[classKey];
+          if (!docSnap.exists) continue;
 
-          for (const subjectKey in subjects) {
-            const courses = subjects[subjectKey];
+          const data = docSnap.data();
 
-            if (courses.hasOwnProperty(courseId)) {
-              const courseData = courses[courseId];
-              setCourseFound(true);
-              setTopics(courseData.listOfTopics || []);
-              found = true;
-              setLoading(false);
-              return;
+          for (const classKey in data) {
+            const subjects = data[classKey];
+
+            for (const subjectKey in subjects) {
+              const courses = subjects[subjectKey];
+
+              if (courses.hasOwnProperty(courseId)) {
+                const courseData = courses[courseId];
+                setCourseFound(true);
+                setTopics(courseData.listOfTopics || []);
+                setnameOfChater(courseData.nameOfChapter || "Untitled Course");
+                found = true;
+                setLoading(false);
+                return;
+              }
             }
           }
         }
+
+        if (!found) {
+          console.log("Course not found");
+          setCourseFound(false);
+        }
+      } catch (error) {
+        console.error("Error fetching course:", error);
+      } finally {
+        setLoading(false);
       }
+    };
 
-      if (!found) {
-        console.log("Course not found");
-        setCourseFound(false);
-      }
-
-    } catch (error) {
-      console.error("Error fetching course:", error);
-    } finally {
-      setLoading(false); 
-    }
-  };
-
-  fetchCourse();
-}, [userUID, courseId]);
+    fetchCourse();
+  }, [userUID, courseId]);
 
   if (loading) return <div>Loading course...</div>;
   if (!courseFound) return <div>Course not found!</div>;
@@ -72,16 +104,36 @@ const LearningCourse = () => {
   return (
     <div className="learning-page">
       <div className="sidebar">
-        <h2>Course Topics</h2>
+        <Link to="/home" className="home-link">
+          Go back to courses
+        </Link>
+        <h2>{nameOfChapter}</h2>
         <ul>
           {topics.map((topicObj, index) => (
-          <div key={index}>{topicObj.name || `Topic ${index + 1}`}</div>
+            <li
+              key={index}
+              className={index === currentTopicIndex ? "active-topic" : ""}
+              onClick={() => setCurrentTopicIndex(index)}
+              style={{ cursor: "pointer", padding: "5px 0" }}
+            >
+              {topicObj.name || `Topic ${index + 1}`}
+            </li>
           ))}
         </ul>
       </div>
+
       <div className="content-area">
-        <h1>Select a topic from the left</h1>
-        {/* You can later add dynamic rendering here based on selected topic */}
+        {topics.length > 0 ? (
+          <>
+            <h1>
+              {topics[currentTopicIndex].name ||
+                `Topic ${currentTopicIndex + 1}`}
+            </h1>
+            <button onClick={handleStartTopic}>Start Topic</button>
+          </>
+        ) : (
+          <h1>No topics available</h1>
+        )}
       </div>
     </div>
   );

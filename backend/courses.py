@@ -96,7 +96,9 @@ def get_all_courses(visibility: str = "public"):
                 all_courses.append({
                     "class": class_key,
                     "subjectName": subject_name,
+                    "courseDescription": chapter_data.get("courseDescription", ""),
                     "courseId": course_id,
+                    "listOfTopics": chapter_data.get("listOfTopics", []),
                     "chapterName": chapter_data.get("nameOfChapter", ""),
                     "madeBy": chapter_data.get("madeBy",""),
                 })
@@ -129,7 +131,9 @@ def get_all_courses( visibility: str = "private", authorization: str = Header(..
         for course_id, courses_data in courses.items():
                 all_courses.append({
                 "subjectName": subject,
+                "courseDescription": courses_data.get("courseDescription", ""),
                 "courseId": course_id,
+                "listOfTopics": courses_data.get("listOfTopics", []),
                 "chapterName": courses_data.get("topicName",""),
                 "madeBy": courses_data.get("madeBy",""),
             })

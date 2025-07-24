@@ -6,6 +6,7 @@ from login import router as login_router
 from change_password import router as change_password_router
 from courses import router as courses_router
 from upload_pdfs import router as upload_pdfs_router
+from generate_prompt import router as generate_prompt_router
 
 
 app = FastAPI()
@@ -28,3 +29,4 @@ app.include_router(login_router)
 app.include_router(change_password_router)
 app.include_router(courses_router)
 app.include_router(upload_pdfs_router)
+app.include_router(generate_prompt_router)

@@ -13,13 +13,13 @@ router = APIRouter()
 class SignUpData(BaseModel):
     name: str
     username: str
-    password: str
     age: int
     gender: str
-    id: str = ""
     email: EmailStr
+    password: str
     hobbies: list[str] = []
     favshow: str = ""
+    pedagogy: str = "Learns best through examples and visual analogies. Needs brief, focused content and reinforcement questions."
 
     @field_validator("name")
     @classmethod
@@ -60,7 +60,6 @@ async def register_user(data: SignUpData):
         uid = user.uid
 
         user_data = data.model_dump()
-        user_data["id"] = uid
         user_data["password"] = hashed_pw
         user_data["password_length"] = len(data.password)
         db.collection("users").document(uid).set(user_data)
