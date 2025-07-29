@@ -96,7 +96,6 @@ def extract_topics(pdf_path):
         print(f"❌ AI topic extraction failed: {e}")
         return {"course_description": "Extraction failed", "topics": []}
 
-
 def build_vector_store(pdf_path, visibility="public", **kwargs):
     # Step 1: Load PDF
     loader = PyMuPDFLoader(pdf_path)

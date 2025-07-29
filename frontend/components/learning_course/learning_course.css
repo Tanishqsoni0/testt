@@ -38,3 +38,56 @@
   font-weight: bold;
   color: #2e86de;
 }
+
+.mcq-options {
+  list-style-type: none;
+  padding: 0;
+  margin-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.mcq-option {
+  padding: 12px 16px;
+  background-color: #f5f5f5;
+  border-radius: 8px;
+  transition: background-color 0.3s, transform 0.2s;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+.mcq-option:hover {
+  background-color: #e0e0e0;
+  transform: scale(1.02);
+}
+.mcq-option.selected {
+  background-color: #d3d3d3;
+  font-weight: 600;
+}
+
+.wrong-answer-feedback {
+  display: flex;
+  flex-direction: column;
+  margin-top: 1rem;
+  padding: 10px;
+  background-color: #f5f5f5;
+  border-radius: 8px;
+}
+.wrong-answer-feedback label {
+  margin-bottom: 10px;
+  display: flex;
+  flex-direction: column;
+}
+.wrong-answer-feedback textarea {
+  width: 96%;
+  height: 100px;
+  margin-top: 0.5rem;
+  padding: 0.5rem;
+  resize: vertical;
+}
+.llm-explanation {
+  margin-top: 1rem;
+  background: #f0f8ff;
+  border-left: 4px solid #3a86ff;
+  padding: 1rem;
+  border-radius: 6px;
+}

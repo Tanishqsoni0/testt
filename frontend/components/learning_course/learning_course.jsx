@@ -13,36 +13,64 @@ const LearningCourse = () => {
   const [currentTopicIndex, setCurrentTopicIndex] = useState(0);
   const [loading, setLoading] = useState(true);
   const [courseFound, setCourseFound] = useState(false);
+  const [teachingStep, setTeachingStep] = useState(null);
+  const [topicData, setTopicData] = useState(null);
+  const [selectedOption, setSelectedOption] = useState(null);
+  const [userReason, setUserReason] = useState("");
+  const [llmFeedback, setLlmFeedback] = useState(null);
 
   const user = JSON.parse(localStorage.getItem("user"));
   const userUID = user?.uid;
 
   const handleStartTopic = async () => {
-  try {
-    const res = await fetch("http://localhost:8000/generate-prompt", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        uid: userUID,
-        courseId: courseId,
-        topicIndex: currentTopicIndex,
-      }),
-      credentials: "include",
-    });
+    try {
+      const res = await fetch("http://localhost:8000/generate-prompt", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          uid: userUID,
+          courseId: courseId,
+          topicIndex: currentTopicIndex,
+        }),
+        credentials: "include",
+      });
 
-    const data = await res.json();
-    if (res.ok) {
-      console.log("Prompt:\n", data.prompt);
-      // send `data.prompt` to your OpenAI/LLM function
-    } else {
-      toast.error(data.detail || "Failed to generate prompt");
+      const data = await res.json();
+      if (res.ok) {
+        console.log("Output:\n", data.llm_output);
+        setTopicData(data.llm_output);
+        setTeachingStep(0);
+      } else {
+        toast.error(data.detail || "Failed to generate prompt");
+      }
+    } catch (err) {
+      toast.error("Something went wrong");
     }
-  } catch (err) {
-    toast.error("Something went wrong");
-  }
-};
+  };
+
+  const handleSubmitReason = async () => {
+    if (!userReason.trim()) return;
+
+    try {
+      const response = await fetch("http://localhost:8000/llm-feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          question: topicData.mcq.question,
+          selectedOption,
+          correctAnswer: topicData.mcq.correct_answer,
+          userReason,
+        }),
+      });
+
+      const data = await response.json();
+      setLlmFeedback(data.explanation);
+    } catch (error) {
+      console.error("Error getting LLM feedback:", error);
+    }
+  };
 
 
   useEffect(() => {
@@ -113,7 +141,9 @@ const LearningCourse = () => {
             <li
               key={index}
               className={index === currentTopicIndex ? "active-topic" : ""}
-              onClick={() => setCurrentTopicIndex(index)}
+              onClick={() => {
+                if (teachingStep === null) setCurrentTopicIndex(index);
+              }}
               style={{ cursor: "pointer", padding: "5px 0" }}
             >
               {topicObj.name || `Topic ${index + 1}`}
@@ -123,7 +153,100 @@ const LearningCourse = () => {
       </div>
 
       <div className="content-area">
-        {topics.length > 0 ? (
+        {teachingStep !== null && topicData ? (
+          <>
+            {teachingStep === 0 && (
+              <>
+                <h2>Explanation</h2>
+                <p>{topicData.explanation}</p>
+              </>
+            )}
+
+            {teachingStep === 1 && (
+              <>
+                <h2>Example</h2>
+                <p>{topicData.example}</p>
+              </>
+            )}
+
+            {teachingStep === 2 && (
+              <>
+                <h2>MCQ</h2>
+                <p>{topicData.mcq.question}</p>
+                <ul className="mcq-options">
+                  {topicData.mcq.options.map((opt, i) => (
+                    <li
+                      key={i}
+                      className={`mcq-option ${
+                        selectedOption === opt ? "selected" : ""
+                      }`}
+                      onClick={() => setSelectedOption(opt)}
+                    >
+                      {opt}
+                    </li>
+                  ))}
+                </ul>
+
+                {selectedOption && (
+                  <p>
+                    {selectedOption === topicData.mcq.correct_answer
+                      ? "✅ Correct!"
+                      : `❌ Wrong! Correct: ${topicData.mcq.correct_answer}`}
+                  </p>
+                )}
+                {selectedOption === topicData.mcq.correct_answer && (
+                  <button
+                    onClick={() => {
+                      const nextIndex = currentTopicIndex + 1;
+                      if (nextIndex < topics.length) {
+                        setCurrentTopicIndex(nextIndex);
+                        setTeachingStep(null);
+                        setTopicData(null);
+                        setSelectedOption(null);
+                        // setTimeout(() => {
+                        //   handleStartTopic();
+                        // }, 100);
+                      } else {
+                        toast.success("🎉 You've completed all topics!");
+                        setTeachingStep(null);
+                      }
+                    }}
+                  >
+                    Next Topic
+                  </button>
+                )}
+                {selectedOption &&
+                  selectedOption !== topicData.mcq.correct_answer && (
+                    <div className="wrong-answer-feedback">
+                      <label>
+                        Why did you choose this answer?
+                        <textarea
+                          value={userReason}
+                          onChange={(e) => setUserReason(e.target.value)}
+                          placeholder="Explain your reasoning..."
+                        />
+                      </label>
+                      <button onClick={handleSubmitReason}>
+                        Submit Explanation
+                      </button>
+                      {llmFeedback && (
+                        <div className="llm-explanation">
+                          <h4>LLM Explanation:</h4>
+                          <p>{llmFeedback}</p>
+                        </div>
+                      )}
+                    </div>
+                  )}
+              </>
+            )}
+
+            {teachingStep < 2 && (
+              <button onClick={() => setTeachingStep(teachingStep + 1)}>
+                Next
+              </button>
+            )}
+          </>
+        ) : topics.length > 0 ? (
           <>
             <h1>
               {topics[currentTopicIndex].name ||

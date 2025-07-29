@@ -92,6 +92,9 @@ const NewCourses = ({
       description: topic.description || "",
       explanation: "",
       example: "",
+      optionMarked: "",
+      studentExplanation: "",
+      llmFeedback: "",
       mcq: [],
     }));
 

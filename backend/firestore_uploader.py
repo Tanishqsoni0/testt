@@ -60,7 +60,6 @@ def upload_to_firestore(course_id, subject, topics, course_description, vector_u
     else:
         raise ValueError("Visibility must be either 'public' or 'private'")
 
-
 def chapter_exists_in_firestore(visibility="public", **kwargs):
     doc_ref = db.collection("courses").document(visibility)
     snapshot = doc_ref.get()
