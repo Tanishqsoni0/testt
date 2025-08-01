@@ -58,6 +58,9 @@ const LearningCourse = () => {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          uid: userUID,
+          courseId: courseId,
+          topicIndex: currentTopicIndex,
           question: topicData.mcq.question,
           selectedOption,
           correctAnswer: topicData.mcq.correct_answer,
@@ -69,6 +72,41 @@ const LearningCourse = () => {
       setLlmFeedback(data.explanation);
     } catch (error) {
       console.error("Error getting LLM feedback:", error);
+    }
+  };
+
+  const handleLLMFeedback = async () => {
+    try {
+
+      const pedagogyRef = doc(db, "users", userUID);
+      const pedSnap = await getDoc(pedagogyRef);
+      const currentPedagogy = pedSnap.exists() ? pedSnap.data().pedagogy : "";
+
+      const response = await fetch("http://localhost:8000/update-pedagogy", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          currentPedagogy: currentPedagogy,
+          uid: userUID,
+          userReason,
+        }),
+      });
+
+      const data = await response.json();
+      setLlmFeedback(data.explanation);
+    } catch (error) {
+      console.error("Error getting LLM feedback:", error);
+    }
+
+    const nextIndex = currentTopicIndex + 1;
+    if (nextIndex < topics.length) {
+      setCurrentTopicIndex(nextIndex);
+      setTeachingStep(null);
+      setTopicData(null);
+      setSelectedOption(null);
+    } else {
+      toast.success("🎉 You've completed all topics!");
+      setTeachingStep(null);
     }
   };
 
@@ -230,10 +268,17 @@ const LearningCourse = () => {
                         Submit Explanation
                       </button>
                       {llmFeedback && (
-                        <div className="llm-explanation">
-                          <h4>LLM Explanation:</h4>
-                          <p>{llmFeedback}</p>
-                        </div>
+                        <>
+                          <div className="llm-explanation">
+                            <h4>LLM Explanation:</h4>
+                            <p>{llmFeedback}</p>
+                          </div>
+                          <button
+                            onClick={handleLLMFeedback}
+                          >
+                            Next Topic
+                          </button>
+                        </>
                       )}
                     </div>
                   )}

@@ -9,7 +9,6 @@ from upload_pdfs import router as upload_pdfs_router
 from generate_prompt import router as generate_prompt_router
 from llm_feedback import router as llm_feedback_router
 
-
 app = FastAPI()
 
 origins = [

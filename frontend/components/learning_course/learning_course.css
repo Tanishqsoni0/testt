@@ -85,6 +85,7 @@
   resize: vertical;
 }
 .llm-explanation {
+  width: 425px;
   margin-top: 1rem;
   background: #f0f8ff;
   border-left: 4px solid #3a86ff;
