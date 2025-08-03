@@ -8,7 +8,7 @@ from courses import router as courses_router
 from upload_pdfs import router as upload_pdfs_router
 from generate_prompt import router as generate_prompt_router
 from llm_feedback import router as llm_feedback_router
-
+from ask_doubt import router as ask_doubt_router
 app = FastAPI()
 
 origins = [
@@ -31,3 +31,4 @@ app.include_router(courses_router)
 app.include_router(upload_pdfs_router)
 app.include_router(generate_prompt_router)
 app.include_router(llm_feedback_router)
+app.include_router(ask_doubt_router)

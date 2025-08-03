@@ -14,32 +14,6 @@ class UpdateProgressRequest(BaseModel):
     course_id: str
     topic_title: str
 
-# @router.get("/api/subjects/class/{class_id}")
-# def get_subjects_for_class(class_id: str):
-#     try:
-#         doc_ref = db.collection("courses").document("public")
-#         doc_snapshot = doc_ref.get()
-
-#         if not doc_snapshot.exists:
-#             raise HTTPException(status_code=404, detail="Courses document not found")
-
-#         public_data = doc_snapshot.to_dict()
-
-#         if class_id not in public_data:
-#             raise HTTPException(status_code=404, detail=f"Class '{class_id}' not found in Firestore")
-
-#         class_data = public_data[class_id]
-
-#         # Return the list of subjects (already contains subjectName and chapters)
-#         if "subjects" not in class_data:
-#             raise HTTPException(status_code=404, detail=f"No subjects found for class '{class_id}'")
-
-#         return class_data["subjects"]
-
-#     except Exception as e:
-#         raise HTTPException(status_code=500, detail=str(e))
-
-
 @router.get("/api/courses/recent")
 def get_all_recent_courses(authorization: str = Header(...)):
 
@@ -140,48 +114,3 @@ def get_all_courses( visibility: str = "private", authorization: str = Header(..
 
     return all_courses
 
-# @router.get("/api/user-progress/{user_id}")
-# def get_user_progress(user_id: str):
-#     try:
-#         progress_ref = db.collection("user_progress")
-#         docs = progress_ref.where("userId", "==", user_id).stream()
-#         result = {}
-
-#         for doc in docs:
-#             data = doc.to_dict()
-#             subject_id = data["subjectId"]
-#             result[subject_id] = data.get("completed", {})
-
-#         return result
-#     except Exception as e:
-#         raise HTTPException(status_code=500, detail=str(e))
-
-
-# @router.post("/api/user-progress/update")
-# def update_progress(req: UpdateProgressRequest):
-#     try:
-#         doc_id = f"{req.user_id}_{req.subject_id}"
-#         doc_ref = db.collection("user_progress").document(doc_id)
-#         doc = doc_ref.get()
-
-#         if doc.exists:
-#             data = doc.to_dict()
-#             completed = data.get("completed", {})
-
-#             course_topics = completed.get(req.course_id, [])
-#             if req.topic_title not in course_topics:
-#                 course_topics.append(req.topic_title)
-#                 completed[req.course_id] = course_topics
-#                 doc_ref.update({"completed": completed})
-#         else:
-#             doc_ref.set({
-#                 "userId": req.user_id,
-#                 "subjectId": req.subject_id,
-#                 "completed": {
-#                     req.course_id: [req.topic_title]
-#                 }
-#             })
-
-#         return {"message": "Progress updated"}
-#     except Exception as e:
-#         raise HTTPException(status_code=500, detail=str(e))

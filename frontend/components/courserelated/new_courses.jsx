@@ -104,7 +104,11 @@ const NewCourses = ({
       chapterName: course.chapterName || "",
       ...(showclass && { class: course.class || "" }),
       subjectName: course.subjectName || "",
-      progress: 0,
+      progress: {
+        totalTopics: enrichedTopics.length,
+        completedTopics: 0,
+        completedTopicIds: [],
+      },
       listOfTopics: enrichedTopics,
       lastOpened: serverTimestamp(),
       chatHistory: [],

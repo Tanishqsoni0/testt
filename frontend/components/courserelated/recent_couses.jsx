@@ -28,7 +28,7 @@ const RecentCourses = ({showclass = true}) => {
     <div className="courses">
       <CourseCard
         courses={courses}
-        showDetails={false}
+        showDetails={true}
         onCardClick={(course) => setSelectedCourse(course)}
       />
       {selectedCourse && (

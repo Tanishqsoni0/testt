@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { doc, getDoc } from "firebase/firestore";
+import { doc, getDoc, updateDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "../../../firebase";
 import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
+import DoubtChat from "./doubtChat";
 import "./learning_course.css";
 
 const LearningCourse = () => {
@@ -77,7 +78,6 @@ const LearningCourse = () => {
 
   const handleLLMFeedback = async () => {
     try {
-
       const pedagogyRef = doc(db, "users", userUID);
       const pedSnap = await getDoc(pedagogyRef);
       const currentPedagogy = pedSnap.exists() ? pedSnap.data().pedagogy : "";
@@ -110,59 +110,149 @@ const LearningCourse = () => {
     }
   };
 
-
   useEffect(() => {
-    const fetchCourse = async () => {
-      if (!userUID || !courseId) {
-        console.log("Missing userUID or courseId", userUID, courseId);
-        return;
-      }
-      console.log(userUID, courseId);
-      try {
-        const visibilityTypes = ["public", "private"];
+  const fetchCourse = async () => {
+    if (!userUID || !courseId) {
+      console.log("Missing userUID or courseId", userUID, courseId);
+      return;
+    }
 
-        let found = false;
+    try {
+      const visibilityTypes = ["public", "private"];
+      let found = false;
+      let courseTopics = [];
 
-        for (const visibility of visibilityTypes) {
-          const docRef = doc(db, "courses", visibility);
-          const docSnap = await getDoc(docRef);
+      // 1. Fetch Global Course Data
+      for (const visibility of visibilityTypes) {
+        const docRef = doc(db, "courses", visibility);
+        const docSnap = await getDoc(docRef);
 
-          if (!docSnap.exists) continue;
+        if (!docSnap.exists) continue;
 
-          const data = docSnap.data();
+        const data = docSnap.data();
 
-          for (const classKey in data) {
-            const subjects = data[classKey];
+        for (const classKey in data) {
+          const subjects = data[classKey];
 
-            for (const subjectKey in subjects) {
-              const courses = subjects[subjectKey];
+          for (const subjectKey in subjects) {
+            const courses = subjects[subjectKey];
 
-              if (courses.hasOwnProperty(courseId)) {
-                const courseData = courses[courseId];
-                setCourseFound(true);
-                setTopics(courseData.listOfTopics || []);
-                setnameOfChater(courseData.nameOfChapter || "Untitled Course");
-                found = true;
-                setLoading(false);
-                return;
-              }
+            if (courses.hasOwnProperty(courseId)) {
+              const courseData = courses[courseId];
+              setCourseFound(true);
+              courseTopics = courseData.listOfTopics || [];
+              setTopics(courseTopics);
+              setnameOfChater(courseData.nameOfChapter || "Untitled Course");
+              found = true;
+              break;
             }
           }
+
+          if (found) break;
         }
 
-        if (!found) {
-          console.log("Course not found");
-          setCourseFound(false);
-        }
-      } catch (error) {
-        console.error("Error fetching course:", error);
-      } finally {
-        setLoading(false);
+        if (found) break;
       }
-    };
 
-    fetchCourse();
-  }, [userUID, courseId]);
+      if (!found) {
+        setCourseFound(false);
+        setLoading(false);
+        return;
+      }
+
+      // 2. Fetch User Progress from userCourseAccess
+      const userDocRef = doc(db, "userCourseAccess", userUID);
+      const userDocSnap = await getDoc(userDocRef);
+
+      if (userDocSnap.exists()) {
+        const userData = userDocSnap.data();
+        const userCourse = userData?.[courseId];
+
+        if (userCourse && userCourse.progress?.completedTopicIds) {
+          const completed = userCourse.progress.completedTopicIds;
+          const total = userCourse.progress.totalTopics;
+
+          let firstUncompletedIndex = 0;
+          for (let i = 0; i < total; i++) {
+            if (!completed.includes(i)) {
+              firstUncompletedIndex = i;
+              break;
+            }
+          }
+
+          setCurrentTopicIndex(firstUncompletedIndex);
+        } else {
+          setCurrentTopicIndex(0);
+          console.log("hey") // fallback
+        }
+        
+      } else {
+        setCurrentTopicIndex(0);
+        console.log("huyy") // fallback if user data missing
+      }
+
+    } catch (error) {
+      console.error("Error fetching course:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  fetchCourse();
+}, [userUID, courseId]);
+
+
+  const markTopicAsCompleted = async (userUID, courseID, currentTopicIndex) => {
+    const userDocRef = doc(db, "userCourseAccess", userUID);
+
+    const nextIndex = currentTopicIndex + 1;
+    if (nextIndex < topics.length) {
+      setCurrentTopicIndex(nextIndex);
+      setTeachingStep(null);
+      setTopicData(null);
+      setSelectedOption(null);
+      // setTimeout(() => {
+      //   handleStartTopic();
+      // }, 100);
+    } else {
+      toast.success("🎉 You've completed all topics!");
+      setTeachingStep(null);
+    }
+
+    try {
+      const userDocSnap = await getDoc(userDocRef);
+      if (!userDocSnap.exists()) return;
+
+      const userCourses = userDocSnap.data();
+      const courseData = userCourses[courseID];
+      if (!courseData) return;
+
+      const progress = courseData.progress || {
+        totalTopics: courseData.listOfTopics?.length || 0,
+        completedTopics: 0,
+        completedTopicIds: [],
+      };
+
+      // Prevent double counting
+      if (progress.completedTopicIds.includes(currentTopicIndex)) {
+        console.log("Topic already marked complete.");
+        return;
+      }
+
+      progress.completedTopics += 1;
+      progress.completedTopicIds.push(currentTopicIndex);
+
+      // Update in Firestore
+      await updateDoc(userDocRef, {
+        [`${courseID}.progress`]: progress,
+        [`${courseID}.lastOpened`]: serverTimestamp(),
+      });
+
+      console.log("Topic marked complete.");
+    } catch (err) {
+      console.error("Error marking topic complete:", err);
+    }
+  };
 
   if (loading) return <div>Loading course...</div>;
   if (!courseFound) return <div>Course not found!</div>;
@@ -197,6 +287,13 @@ const LearningCourse = () => {
               <>
                 <h2>Explanation</h2>
                 <p>{topicData.explanation}</p>
+                <div className="doubt-chat-container">
+                  <DoubtChat
+                    userUID={userUID}
+                    courseId={courseId}
+                    topicIndex={currentTopicIndex}
+                  />
+                </div>
               </>
             )}
 
@@ -204,6 +301,11 @@ const LearningCourse = () => {
               <>
                 <h2>Example</h2>
                 <p>{topicData.example}</p>
+                <DoubtChat
+                  userUID={userUID}
+                  courseId={courseId}
+                  topicIndex={currentTopicIndex}
+                />
               </>
             )}
 
@@ -224,6 +326,11 @@ const LearningCourse = () => {
                     </li>
                   ))}
                 </ul>
+                <DoubtChat
+                  userUID={userUID}
+                  courseId={courseId}
+                  topicIndex={currentTopicIndex}
+                />
 
                 {selectedOption && (
                   <p>
@@ -234,21 +341,13 @@ const LearningCourse = () => {
                 )}
                 {selectedOption === topicData.mcq.correct_answer && (
                   <button
-                    onClick={() => {
-                      const nextIndex = currentTopicIndex + 1;
-                      if (nextIndex < topics.length) {
-                        setCurrentTopicIndex(nextIndex);
-                        setTeachingStep(null);
-                        setTopicData(null);
-                        setSelectedOption(null);
-                        // setTimeout(() => {
-                        //   handleStartTopic();
-                        // }, 100);
-                      } else {
-                        toast.success("🎉 You've completed all topics!");
-                        setTeachingStep(null);
-                      }
-                    }}
+                    onClick={() =>
+                      markTopicAsCompleted(
+                        userUID,
+                        courseId,
+                        topicData.name || currentTopicIndex
+                      )
+                    }
                   >
                     Next Topic
                   </button>
@@ -273,9 +372,7 @@ const LearningCourse = () => {
                             <h4>LLM Explanation:</h4>
                             <p>{llmFeedback}</p>
                           </div>
-                          <button
-                            onClick={handleLLMFeedback}
-                          >
+                          <button onClick={handleLLMFeedback}>
                             Next Topic
                           </button>
                         </>
