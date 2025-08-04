@@ -12,7 +12,7 @@ from ask_doubt import router as ask_doubt_router
 app = FastAPI()
 
 origins = [
-    "https://kyoivue.vercel.app","https://www.valdidar.com","http://www.valdidar.com"  
+    "https://kyoivue.vercel.app","https://www.valdidar.com","http://www.valdidar.com","http://localhost:5173"  
 ]
 
 app.add_middleware(
